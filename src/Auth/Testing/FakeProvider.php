@@ -57,6 +57,31 @@ class FakeProvider
     }
 
     /**
+     * An RFC 9068 access token. Without claims it is a valid user token for
+     * $issuer: aimed at the issuer, with the openid scope, for one hour.
+     *
+     * @param  array<string, mixed>  $claims  Merged over the defaults.
+     */
+    public function accessToken(array $claims, string $kid, string $issuer = 'https://id.example.com'): string
+    {
+        $scopes = $claims['scopes'] ?? (isset($claims['scope']) ? explode(' ', (string) $claims['scope']) : ['openid']);
+
+        return $this->sign([
+            'iss' => $issuer,
+            'sub' => 'user-1',
+            'aud' => $issuer,
+            'client_id' => 'client-123',
+            'iat' => time(),
+            'nbf' => time(),
+            'exp' => time() + 3600,
+            'jti' => bin2hex(random_bytes(16)),
+            ...$claims,
+            'scope' => implode(' ', (array) $scopes),
+            'scopes' => array_values((array) $scopes),
+        ], $kid, ['typ' => 'at+jwt']);
+    }
+
+    /**
      * @param  array<string, mixed>  $claims
      * @param  array<string, string>  $headers
      */
