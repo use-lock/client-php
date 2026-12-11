@@ -89,6 +89,31 @@ if ($jti !== null && ! (new LogoutTokenReplay($cache))->consume($jti, $exp)) {
 }
 ```
 
+## Protect an API
+
+A resource server validates the access tokens Lock issues (RFC 9068 JWTs) against the realm's signing keys, without a call to Lock per request:
+
+```php
+$token = $realm->accessTokens()->validate($bearerToken);          // aimed at the realm URL
+$token = $realm->accessTokens('https://api.example.com')->validate($bearerToken); // aimed at an RFC 8707 resource
+
+$token->subject;        // user id, or the client id of a client credentials token
+$token->clientId;
+$token->scopes;         // ['openid', 'orders:read', 'tenant:acme']
+$token->roles;          // realm roles
+$token->tenant;         // Tenant {id, slug, name} or null
+$token->tenantRoles;    // roles in the active tenant
+$token->hasScope('orders:read');
+$token->hasAnyScope('orders:read', 'orders:write');
+$token->hasTenantRole('owner');
+$token->isMachineToken();
+$token->claim('custom');
+```
+
+The validator checks the `at+jwt` type, the RS256 signature, issuer, audience and `exp`/`nbf`/`iat` with 60 seconds of leeway, and throws `Lock\Client\Auth\OidcException` on any failure. In a tenancy realm a token carries at most one active tenant.
+
+Validation is stateless: a token revoked at Lock stays valid until it expires, so keep access token lifetimes short.
+
 ## Admin and Management APIs
 
 The generated clients live in `Lock\Client\OpenApi\{Admin,Management,Auth}`. The Admin and Management APIs are served under `/api` of the master realm. Authenticate with a client credentials token whose `resource` is `{issuer}/admin-api` for the Admin API or `{issuer}/api` for the Management API.
@@ -108,7 +133,7 @@ $clients->listClients('my-realm');
 
 ## Testing
 
-`Lock\Client\Auth\Testing\FakeProvider` generates an RSA key and signs ID and logout tokens for your tests. `jwks($kid)` returns the matching key set.
+`Lock\Client\Auth\Testing\FakeProvider` generates an RSA key and signs ID, logout and access tokens for your tests. `jwks($kid)` returns the matching key set.
 
 ## Development
 

@@ -7,6 +7,7 @@ namespace Lock\Client;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use Lock\Client\Auth\Authorization;
+use Lock\Client\Auth\Tokens\AccessTokenValidator;
 use Lock\Client\Auth\Tokens\IdTokenValidator;
 use Lock\Client\Auth\Tokens\JwksKeyResolver;
 use Lock\Client\Auth\Tokens\LogoutTokenValidator;
@@ -68,6 +69,16 @@ class Realm
     public function logoutTokens(): LogoutTokenValidator
     {
         return new LogoutTokenValidator($this->keys(), $this->url, $this->clientId);
+    }
+
+    /**
+     * Validates access tokens presented to a resource server.
+     *
+     * @param  string|null  $audience  The resource the tokens must be aimed at; the realm URL by default.
+     */
+    public function accessTokens(?string $audience = null): AccessTokenValidator
+    {
+        return new AccessTokenValidator($this->keys(), $this->url, $audience ?? $this->url);
     }
 
     private function keys(): JwksKeyResolver

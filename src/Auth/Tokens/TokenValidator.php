@@ -70,7 +70,7 @@ abstract class TokenValidator
         }
 
         if (! in_array($this->clientId, (array) $token->claims()->get('aud', []), true)) {
-            throw new OidcException("The {$name} audience does not include this client.");
+            throw new OidcException("The {$name} audience does not include [{$this->clientId}].");
         }
 
         return $token;
