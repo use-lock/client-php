@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/use-lock/client-php/compare/0.3.0...0.4.0) (2026-12-11)
+
+
+### Features
+
+* validate Lock access tokens for resource servers ([35c3d6b](https://github.com/use-lock/client-php/commit/35c3d6bf164366d5ec752f6054e6a1b8acc3a061))
+
 ## [0.3.0](https://github.com/use-lock/client-php/compare/0.2.0...0.3.0) (2026-10-22)
 
 
